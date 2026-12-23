@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+          components: llvm-tools
+
+      # p256-cortex-m4-sys compiles a small C/assembly file for Cortex-M4.
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+
+      - run: cargo install cargo-binutils cargo-hex-to-uf2
+
+      - run: cargo build --release --bin central --bin peripheral
+
+      - run: |
+          cargo objcopy --release --bin central -- -O ihex central.hex
+          cargo objcopy --release --bin peripheral -- -O ihex peripheral.hex
+          cargo hex-to-uf2 --input-path central.hex --output-path central.uf2 --family nrf52840
+          cargo hex-to-uf2 --input-path peripheral.hex --output-path peripheral.uf2 --family nrf52840
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rmk-corne-jiemao
+          path: |
+            central.uf2
+            peripheral.uf2

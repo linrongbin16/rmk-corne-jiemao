@@ -1,0 +1,278 @@
+# RMK firmware for the Corne-ish Zen v2 (LOWPROKB), matching
+# ../zmk-corne-jiemao/config/corneish_zen.* as closely as RMK allows.
+#
+# Hardware:
+#   - nRF52840, Adafruit nRF52 UF2 bootloader (same 0x1000..0xd4000 app slot
+#     as the ZMK `nrf52840-nosd` snippet)
+#   - split BLE, left = central (USB + BLE), right = peripheral (BLE)
+#   - 4x6 matrix per half, 42 keys (Corne 6-column layout)
+#   - VDDH battery measurement on both halves
+#   - EXT_POWER (P0_13, active high) enabled at boot
+#   - EPD display and WS2812 underglow are not driven (RMK has no EPD/WS2812
+#     support; the reference ZMK config also has CONFIG_ZMK_DISPLAY=n).
+
+[keyboard]
+name = "Corne-ish Zen"
+product_name = "Corne-ish Zen"
+manufacturer = "corne_epd"
+vendor_id = 0x1d50
+product_id = 0x615d
+chip = "nrf52840"
+usb_enable = true
+
+[host]
+# rmk-gui speaks the Rynk protocol; Vial and Rynk are mutually exclusive.
+vial_enabled = false
+rynk_enabled = true
+# Hold (row 0, col 0) + (row 0, col 1) — the top-left Tab/Q keys — to unlock
+# Rynk's locked operations (bootloader jump, storage reset, matrix state,
+# BLE profile disconnect/forget).
+unlock_keys = [[0, 0], [0, 1]]
+
+[layout]
+rows = 4
+cols = 12
+# Same key order as the ZMK default_transform. Hands are set for Rynk and for
+# RMK's unilateral_tap on home-row mods. Shapes reproduce the Corne column
+# stagger and thumb cluster so rmk-gui renders the physical layout.
+map = """
+(0,0,L,@s37) (0,1,L,@s37) (0,2,L,@s12) (0,3,L) (0,4,L,@s12) (0,5,L,@s24)   [2.0]   (0,6,R,@s24) (0,7,R,@s12) (0,8,R) (0,9,R,@s12) (0,10,R,@s37) (0,11,R,@s37)
+(1,0,L,@s37) (1,1,L,@s37) (1,2,L,@s12) (1,3,L) (1,4,L,@s12) (1,5,L,@s24)   [2.0]   (1,6,R,@s24) (1,7,R,@s12) (1,8,R) (1,9,R,@s12) (1,10,R,@s37) (1,11,R,@s37)
+(2,0,L,@s37) (2,1,L,@s37) (2,2,L,@s12) (2,3,L) (2,4,L,@s12) (2,5,L,@s24)   [2.0]   (2,6,R,@s24) (2,7,R,@s12) (2,8,R) (2,9,R,@s12) (2,10,R,@s37) (2,11,R,@s37)
+[y=0.12] [3.5] (3,3,L,@t_outer) (3,4,L,@t_mid_l) (3,5,L,@t_inner_l)   [1.0]   (3,6,R,@t_inner_r) (3,7,R,@t_mid_r) (3,8,R,@t_outer)
+"""
+
+[layout.shapes]
+s37 = { y = 0.37 }
+s24 = { y = 0.24 }
+s12 = { y = 0.12 }
+t_outer = { y = 0.12 }
+t_mid_l = { y = 0.12, r = 12.0 }
+t_inner_l = { y = -0.17, h = 1.5, r = 24.0 }
+t_inner_r = { y = -0.17, h = 1.5, r = -24.0 }
+t_mid_r = { y = 0.12, r = -12.0 }
+
+[keymap]
+layers = 8
+
+# Layer 0: Qwer-Mac
+[[keymap.layer]]
+name = "Qwer_Mac"
+keys = """
+Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
+LCtrl    A  MT(S, LAlt, HML)    MT(D, LShift, HML)    F                G               H                              J                MT(K, RShift, HMR)       MT(L, RAlt, HMR)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
+LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
+                                LT(2, Escape, MOL)    LT(6, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
+"""
+
+# Layer 1: Qwer-Win (same as Qwer-Mac except Space holds Edit-Win)
+[[keymap.layer]]
+name = "Qwer_Win"
+keys = """
+Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
+LCtrl    A  MT(S, LAlt, HML)    MT(D, LShift, HML)    F                G               H                              J                MT(K, RShift, HMR)       MT(L, RAlt, HMR)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
+LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
+                                LT(2, Escape, MOL)    LT(7, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
+"""
+
+# Layer 2: Fun
+[[keymap.layer]]
+name = "Fun"
+keys = """
+Bootloader  User0  User1  User2  User3  User4  F10  F7  F8  F9  No  Bootloader
+_           No     LAlt   LShift No     No     F11  F4  F5  F6  No  No
+_           User7  User7  No     User8  User8  F12  F1  F2  F3  TO(0)  TO(1)
+No          No     No     No     No     Delete
+"""
+
+# Layer 3: Nav
+[[keymap.layer]]
+name = "Nav"
+keys = """
+_  No  Home      Up     End       No  No  No  No  No  No  _
+_  No  Left      Down   Right     No  No  No  No  No  No  _
+_  No  PageDown  No     PageUp    No  No  No  No  No  No  _
+No  No  No  No  No  No
+"""
+
+# Layer 4: Num
+[[keymap.layer]]
+name = "Num"
+keys = """
+_  No         Kc7  Kc8  Kc9  Kc0  No  Macro(0)  Macro(1)  Macro(2)  No  _
+_  Backslash  Kc4  Kc5  Kc6  Minus  Macro(3)  Macro(4)  RShift  RAlt  No  _
+_  Quote      Kc1  Kc2  Kc3  Equal  No  Macro(5)  Macro(6)  Macro(7)  No  _
+LeftBracket  RightBracket  Grave  No  No  No
+"""
+
+# Layer 5: Sym
+[[keymap.layer]]
+name = "Sym"
+keys = """
+_  No                 SHIFTED(Kc7)  SHIFTED(Kc8)  SHIFTED(Kc9)  SHIFTED(Kc0)  No  Macro(0)  Macro(1)  Macro(2)  No  _
+_  SHIFTED(Backslash) SHIFTED(Kc4)  SHIFTED(Kc5)  SHIFTED(Kc6)  SHIFTED(Minus)  Macro(3)  Macro(4)  RShift  RAlt  No  _
+_  SHIFTED(Quote)     SHIFTED(Kc1)  SHIFTED(Kc2)  SHIFTED(Kc3)  SHIFTED(Equal)  No  Macro(5)  Macro(6)  Macro(7)  No  _
+SHIFTED(LeftBracket)  SHIFTED(RightBracket)  SHIFTED(Grave)  No  No  No
+"""
+
+# Layer 6: Edit-Mac
+[[keymap.layer]]
+name = "Edit_Mac"
+keys = """
+_  WM(Q, LAlt)  WM(W, LAlt)  WM(E, LAlt)  WM(R, LAlt)  WM(T, LAlt)  WM(Y, LAlt)  No  No      No    No  _
+_  WM(A, LAlt)  WM(S, LAlt)  WM(D, LAlt)  WM(F, LAlt)  WM(G, LAlt)  WM(H, LAlt)  No  RShift  RAlt  No  _
+_  WM(Z, LAlt)  WM(X, LAlt)  WM(C, LAlt)  WM(V, LAlt)  WM(B, LAlt)  WM(N, LAlt)  No  No      No    No  _
+No  No  No  No  No  No
+"""
+
+# Layer 7: Edit-Win
+[[keymap.layer]]
+name = "Edit_Win"
+keys = """
+_  WM(Q, LCtrl)  WM(W, LCtrl)  WM(E, LCtrl)  WM(R, LCtrl)  WM(T, LCtrl)  WM(Y, LCtrl)  No  No      No    No  _
+_  WM(A, LCtrl)  WM(S, LCtrl)  WM(D, LCtrl)  WM(F, LCtrl)  WM(G, LCtrl)  WM(H, LCtrl)  No  RShift  RAlt  No  _
+_  WM(Z, LCtrl)  WM(X, LCtrl)  WM(C, LCtrl)  WM(V, LCtrl)  WM(B, LCtrl)  WM(N, LCtrl)  No  No      No    No  _
+No  No  No  No  No  No
+"""
+
+# ZMK `tap2_macro A B` taps A then B. RMK macros are static, so each pair used
+# by the Num/Sym layers gets its own macro.
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "SHIFTED(Comma)" }, # <
+    { operation = "tap", keycode = "Minus" },         # -
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "Minus" },         # -
+    { operation = "tap", keycode = "SHIFTED(Dot)" },  # >
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "Equal" },         # =
+    { operation = "tap", keycode = "SHIFTED(Dot)" },  # >
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "SHIFTED(Comma)" }, # <
+    { operation = "tap", keycode = "Equal" },         # =
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "SHIFTED(Dot)" },  # >
+    { operation = "tap", keycode = "Equal" },         # =
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "SHIFTED(Kc1)" },  # !
+    { operation = "tap", keycode = "Equal" },         # =
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "SHIFTED(Equal)" }, # +
+    { operation = "tap", keycode = "Equal" },          # =
+]
+
+[[behavior.macro.macros]]
+operations = [
+    { operation = "tap", keycode = "Minus" },         # -
+    { operation = "tap", keycode = "Equal" },         # =
+]
+
+[behavior.morse]
+# ZMK per-behavior require-prior-idle-ms values are 100 (auto-shift) and
+# 60/59 (home-row mods / layer-taps). RMK has one global prior_idle_time.
+enable_flow_tap = true
+prior_idle_time = "60ms"
+hold_timeout = "220ms"
+gap_timeout = "250ms"
+
+[behavior.morse.profiles]
+# Auto-shift: tap = unshifted key, hold = shifted key (ZMK flavor tap-preferred).
+AS  = { normal_mode = true, hold_timeout = "160ms", quick_tap_timeout = "130ms", enable_flow_tap = true }
+# Home-row mods / layer-taps: ZMK flavor balanced + opposite-hand hold trigger
+# + hold-trigger-on-release => RMK permissive_hold + unilateral_tap.
+HML = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
+HMR = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
+MOL = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
+MOR = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
+
+[storage]
+enabled = true
+# ZMK `nrf52840-nosd` storage partition: 0xd4000..0xf4000 (128 KiB = 32 x 4 KiB).
+start_addr = 0xD4000
+num_sectors = 32
+
+[ble]
+enabled = true
+# ZMK: CONFIG_BT_CTLR_TX_PWR_PLUS_8=y
+default_tx_power = 8
+
+[rmk]
+# ZMK uses BT_SEL 0..4 = 5 profiles.
+num_ble_profiles = 5
+# ZMK: CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=3 / RELEASE_MS=3.
+debounce_time = 3
+# ZMK: CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=3600000 (1 hour).
+split_central_sleep_timeout_seconds = 3600
+max_macros = 16
+# 8 two-key macros fit comfortably in the default 256-byte macro space.
+macro_space_size = 256
+
+[chip.nrf52840]
+# ZMK: CONFIG_BOARD_ENABLE_DCDC=y + CONFIG_BOARD_ENABLE_DCDC_HV=y
+dcdc_reg0 = true
+dcdc_reg1 = true
+dcdc_reg0_voltage = "3V3"
+
+[split]
+connection = "ble"
+# Left is the central half (USB + BLE); right is the BLE peripheral.
+central_side = "left"
+
+[split.central]
+rows = 4
+cols = 6
+row_offset = 0
+col_offset = 0
+
+[split.central.battery]
+battery_adc_pin = "vddh"
+battery_user_description = "Left"
+
+[split.central.matrix]
+matrix_type = "normal"
+row_pins = ["P0_22", "P0_24", "P1_00", "P0_11"]
+col_pins = ["P0_31", "P0_29", "P0_02", "P1_15", "P1_13", "P1_11"]
+
+# ZMK ext-power: control-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>, init-delay-ms = 50
+[[split.central.output]]
+pin = "P0_13"
+initial_state_active = true
+low_active = false
+
+[[split.peripheral]]
+rows = 4
+cols = 6
+row_offset = 0
+col_offset = 6
+
+[split.peripheral.battery]
+battery_adc_pin = "vddh"
+battery_user_description = "Right"
+
+[split.peripheral.matrix]
+matrix_type = "normal"
+row_pins = ["P0_22", "P0_24", "P1_00", "P0_11"]
+col_pins = ["P1_11", "P1_13", "P1_15", "P0_02", "P0_29", "P0_31"]
+
+[[split.peripheral.output]]
+pin = "P0_13"
+initial_state_active = true
+low_active = false
