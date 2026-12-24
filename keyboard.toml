@@ -63,9 +63,9 @@ layers = 8
 name = "Qwer_Mac"
 keys = """
 Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
-LCtrl    A  MT(S, LAlt, HRM)    MT(D, LShift, HRM)    F                G               H                              J                MT(K, RShift, HRM)       MT(L, RAlt, HRM)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
+LCtrl    A  MT(S, LAlt, HOLD)    MT(D, LShift, HOLD)    F                G               H                              J                MT(K, RShift, HOLD)       MT(L, RAlt, HOLD)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
 LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
-                                LT(2, Escape, HRM)    LT(6, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
+                                LT(2, Escape, HOLD)    LT(6, Space, THUMB) LT(3, Backslash, THUMB) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, HOLD) LT(5, Backspace, HOLD)
 """
 
 # Layer 1: Qwer-Win (same as Qwer-Mac except Space holds Edit-Win)
@@ -73,16 +73,16 @@ LGui     Z  X                    C                      V                B      
 name = "Qwer_Win"
 keys = """
 Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
-LCtrl    A  MT(S, LAlt, HRM)    MT(D, LShift, HRM)    F                G               H                              J                MT(K, RShift, HRM)       MT(L, RAlt, HRM)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
+LCtrl    A  MT(S, LAlt, HOLD)    MT(D, LShift, HOLD)    F                G               H                              J                MT(K, RShift, HOLD)       MT(L, RAlt, HOLD)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
 LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
-                                LT(2, Escape, HRM)    LT(7, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
+                                LT(2, Escape, HOLD)    LT(7, Space, THUMB) LT(3, Backslash, THUMB) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, HOLD) LT(5, Backspace, HOLD)
 """
 
 # Layer 2: Fun
 [[keymap.layer]]
 name = "Fun"
 keys = """
-Bootloader  User0  User1  User2  User3  User4  F10  F7  F8  F9  No  Bootloader
+Bootloader  User0  User1  User2  User3  User4  F10  F7  F8  F9  No  No
 _           No     LAlt   LShift No     No     F11  F4  F5  F6  No  No
 _           User7  User7  No     User8  User8  F12  F1  F2  F3  TO(0)  TO(1)
 No          No     No     No     No     Delete
@@ -194,20 +194,16 @@ operations = [
 enable_flow_tap = true
 prior_idle_time = "60ms"
 hold_timeout = "220ms"
+quick_tap_timeout = "175ms"
 gap_timeout = "250ms"
 
 [behavior.morse.profiles]
 # Auto-shift: tap = unshifted key, hold = shifted key (ZMK flavor tap-preferred).
-AS = { hold_timeout = "160ms", quick_tap_timeout = "130ms" }
-# Home-row mods and the left-hand layer-tap (Esc): ZMK
-# flavor balanced + opposite-hand hold trigger + hold-trigger-on-release =>
-# RMK permissive_hold + unilateral_tap. One profile serves both hands: the
-# hand comes from the layout.map markers, not from the profile.
-HRM = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms" }
-# Right-hand thumb layer-taps (Quote, Enter, Backspace). ZMK `mor` lists the
-# LEFT-hand key positions, so its hold fires on the opposite hand to `mol`;
-# in RMK that is permissive_hold without unilateral_tap.
-MOR = { permissive_hold = true, hold_timeout = "220ms", quick_tap_timeout = "175ms" }
+AS = { normal_mode = true, hold_timeout = "170ms", quick_tap_timeout = "130ms" }
+# Home-row mods and Fun/Num/Sym favor taps on same-hand rolls.
+HOLD = { permissive_hold = true, unilateral_tap = true }
+# Space and Backslash need quick same-hand chords for Edit and Nav.
+THUMB = { permissive_hold = true, unilateral_tap = false }
 
 [storage]
 enabled = true
