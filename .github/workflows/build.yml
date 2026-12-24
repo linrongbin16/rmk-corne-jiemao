@@ -23,7 +23,7 @@ jobs:
 
       - run: cargo install cargo-binutils cargo-hex-to-uf2
 
-      - run: cargo build --release --bin central --bin peripheral
+      - run: cargo build --release --locked --bin central --bin peripheral
 
       - run: |
           cargo objcopy --release --bin central -- -O ihex central.hex

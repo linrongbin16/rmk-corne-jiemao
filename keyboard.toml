@@ -7,7 +7,8 @@
 #   - split BLE, left = central (USB + BLE), right = peripheral (BLE)
 #   - 4x6 matrix per half, 42 keys (Corne 6-column layout)
 #   - VDDH battery measurement on both halves
-#   - EXT_POWER (P0_13, active high) enabled at boot
+#   - EXT_POWER (P0_13) left off: the ZMK config only powers the EPD and
+#     WS2812 underglow from it, neither of which RMK drives
 #   - EPD display and WS2812 underglow are not driven (RMK has no EPD/WS2812
 #     support; the reference ZMK config also has CONFIG_ZMK_DISPLAY=n).
 
@@ -36,21 +37,23 @@ cols = 12
 # RMK's unilateral_tap on home-row mods. Shapes reproduce the Corne column
 # stagger and thumb cluster so rmk-gui renders the physical layout.
 map = """
-(0,0,L,@s37) (0,1,L,@s37) (0,2,L,@s12) (0,3,L) (0,4,L,@s12) (0,5,L,@s24)   [2.0]   (0,6,R,@s24) (0,7,R,@s12) (0,8,R) (0,9,R,@s12) (0,10,R,@s37) (0,11,R,@s37)
-(1,0,L,@s37) (1,1,L,@s37) (1,2,L,@s12) (1,3,L) (1,4,L,@s12) (1,5,L,@s24)   [2.0]   (1,6,R,@s24) (1,7,R,@s12) (1,8,R) (1,9,R,@s12) (1,10,R,@s37) (1,11,R,@s37)
-(2,0,L,@s37) (2,1,L,@s37) (2,2,L,@s12) (2,3,L) (2,4,L,@s12) (2,5,L,@s24)   [2.0]   (2,6,R,@s24) (2,7,R,@s12) (2,8,R) (2,9,R,@s12) (2,10,R,@s37) (2,11,R,@s37)
-[y=0.12] [3.5] (3,3,L,@t_outer) (3,4,L,@t_mid_l) (3,5,L,@t_inner_l)   [1.0]   (3,6,R,@t_inner_r) (3,7,R,@t_mid_r) (3,8,R,@t_outer)
+(0,0,L,@s37) (0,1,L,@s37) (0,2,L,@s12) (0,3,L) (0,4,L,@s12) (0,5,L,@s24)   [3.0]   (0,6,R,@s24) (0,7,R,@s12) (0,8,R) (0,9,R,@s12) (0,10,R,@s37) (0,11,R,@s37)
+(1,0,L,@s37) (1,1,L,@s37) (1,2,L,@s12) (1,3,L) (1,4,L,@s12) (1,5,L,@s24)   [3.0]   (1,6,R,@s24) (1,7,R,@s12) (1,8,R) (1,9,R,@s12) (1,10,R,@s37) (1,11,R,@s37)
+(2,0,L,@s37) (2,1,L,@s37) (2,2,L,@s12) (2,3,L) (2,4,L,@s12) (2,5,L,@s24)   [3.0]   (2,6,R,@s24) (2,7,R,@s12) (2,8,R) (2,9,R,@s12) (2,10,R,@s37) (2,11,R,@s37)
+[y=0.12] [4.0] (3,3,L,@t_outer) (3,4,L,@t_mid_l) (3,5,L,@t_inner_l)   [0.0]   (3,6,R,@t_inner_r) (3,7,R,@t_mid_r) (3,8,R,@t_outer)
 """
 
 [layout.shapes]
 s37 = { y = 0.37 }
 s24 = { y = 0.24 }
 s12 = { y = 0.12 }
+# Thumb cluster: centers and angles taken from the ZMK keymap-drawer render
+# (image/corneish_zen.svg, 1u = 56 px).
 t_outer = { y = 0.12 }
-t_mid_l = { y = 0.12, r = 12.0 }
-t_inner_l = { y = -0.17, h = 1.5, r = 24.0 }
-t_inner_r = { y = -0.17, h = 1.5, r = -24.0 }
-t_mid_r = { y = 0.12, r = -12.0 }
+t_mid_l = { y = 0.12, r = 15.0 }
+t_inner_l = { y = -0.02, h = 1.43, r = 30.0 }
+t_inner_r = { y = -0.02, h = 1.43, r = -30.0 }
+t_mid_r = { y = 0.12, r = -15.0 }
 
 [keymap]
 layers = 8
@@ -60,9 +63,9 @@ layers = 8
 name = "Qwer_Mac"
 keys = """
 Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
-LCtrl    A  MT(S, LAlt, HML)    MT(D, LShift, HML)    F                G               H                              J                MT(K, RShift, HMR)       MT(L, RAlt, HMR)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
+LCtrl    A  MT(S, LAlt, HRM)    MT(D, LShift, HRM)    F                G               H                              J                MT(K, RShift, HRM)       MT(L, RAlt, HRM)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
 LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
-                                LT(2, Escape, MOL)    LT(6, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
+                                LT(2, Escape, HRM)    LT(6, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
 """
 
 # Layer 1: Qwer-Win (same as Qwer-Mac except Space holds Edit-Win)
@@ -70,9 +73,9 @@ LGui     Z  X                    C                      V                B      
 name = "Qwer_Win"
 keys = """
 Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
-LCtrl    A  MT(S, LAlt, HML)    MT(D, LShift, HML)    F                G               H                              J                MT(K, RShift, HMR)       MT(L, RAlt, HMR)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
+LCtrl    A  MT(S, LAlt, HRM)    MT(D, LShift, HRM)    F                G               H                              J                MT(K, RShift, HRM)       MT(L, RAlt, HRM)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
 LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
-                                LT(2, Escape, MOL)    LT(7, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
+                                LT(2, Escape, HRM)    LT(7, Space, MOR) LT(3, Backslash, MOR) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, MOR) LT(5, Backspace, MOR)
 """
 
 # Layer 2: Fun
@@ -195,13 +198,16 @@ gap_timeout = "250ms"
 
 [behavior.morse.profiles]
 # Auto-shift: tap = unshifted key, hold = shifted key (ZMK flavor tap-preferred).
-AS  = { normal_mode = true, hold_timeout = "160ms", quick_tap_timeout = "130ms", enable_flow_tap = true }
-# Home-row mods / layer-taps: ZMK flavor balanced + opposite-hand hold trigger
-# + hold-trigger-on-release => RMK permissive_hold + unilateral_tap.
-HML = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
-HMR = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
-MOL = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
-MOR = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms", enable_flow_tap = true }
+AS = { hold_timeout = "160ms", quick_tap_timeout = "130ms" }
+# Home-row mods and the left-hand layer-tap (Esc): ZMK
+# flavor balanced + opposite-hand hold trigger + hold-trigger-on-release =>
+# RMK permissive_hold + unilateral_tap. One profile serves both hands: the
+# hand comes from the layout.map markers, not from the profile.
+HRM = { permissive_hold = true, unilateral_tap = true, hold_timeout = "220ms", quick_tap_timeout = "175ms" }
+# Right-hand thumb layer-taps (Quote, Enter, Backspace). ZMK `mor` lists the
+# LEFT-hand key positions, so its hold fires on the opposite hand to `mol`;
+# in RMK that is permissive_hold without unilateral_tap.
+MOR = { permissive_hold = true, hold_timeout = "220ms", quick_tap_timeout = "175ms" }
 
 [storage]
 enabled = true
@@ -251,12 +257,6 @@ matrix_type = "normal"
 row_pins = ["P0_22", "P0_24", "P1_00", "P0_11"]
 col_pins = ["P0_31", "P0_29", "P0_02", "P1_15", "P1_13", "P1_11"]
 
-# ZMK ext-power: control-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>, init-delay-ms = 50
-[[split.central.output]]
-pin = "P0_13"
-initial_state_active = true
-low_active = false
-
 [[split.peripheral]]
 rows = 4
 cols = 6
@@ -271,8 +271,3 @@ battery_user_description = "Right"
 matrix_type = "normal"
 row_pins = ["P0_22", "P0_24", "P1_00", "P0_11"]
 col_pins = ["P1_11", "P1_13", "P1_15", "P0_02", "P0_29", "P0_31"]
-
-[[split.peripheral.output]]
-pin = "P0_13"
-initial_state_active = true
-low_active = false

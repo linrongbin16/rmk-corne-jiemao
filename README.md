@@ -16,11 +16,12 @@ with live configuration through [rmk-gui](https://github.com/liyang8246/rmk-gui)
 | Left col pins | `P0_31`, `P0_29`, `P0_02`, `P1_15`, `P1_13`, `P1_11` |
 | Right col pins | `P1_11`, `P1_13`, `P1_15`, `P0_02`, `P0_29`, `P0_31` |
 | Battery | `vddh` on both halves (ZMK `zmk,battery-nrf-vddh`) |
-| EXT_POWER | `P0_13`, active high, enabled at boot |
+| EXT_POWER | `P0_13`, not driven (only powered the EPD and WS2812 in ZMK) |
 | Flash | `0x1000..0xd4000` app, `0xd4000..0xf4000` storage, `0xf4000..0x100000` bootloader |
 
 The reference ZMK config disables the EPD display (`CONFIG_ZMK_DISPLAY=n`);
-RMK has no EPD or WS2812 underglow driver, so neither is driven.
+RMK has no EPD or WS2812 underglow driver, so neither is driven. ZMK's
+`EXT_POWER` (`P0_13`) only fed those two, so RMK leaves it off to save power.
 
 ## Keymap
 
@@ -40,8 +41,9 @@ Behavior mapping:
 | ZMK | RMK |
 | --- | --- |
 | `as` auto-shift (160 ms, quick-tap 130 ms) | `TH(..., AS)` profile |
-| `hml` / `hmr` home-row mods (220 ms, quick-tap 175 ms, balanced, opposite-hand trigger) | `MT(..., HML/HMR)` with `permissive_hold + unilateral_tap` |
-| `mol` / `mor` layer-tap (220 ms, quick-tap 175 ms) | `LT(..., MOL/MOR)` with `permissive_hold + unilateral_tap` |
+| `hml` / `hmr` home-row mods (220 ms, quick-tap 175 ms, balanced, opposite-hand trigger) | `MT(..., HRM)` with `permissive_hold + unilateral_tap` (hand comes from the layout markers, so one profile serves both sides) |
+| `mol` layer-tap (220 ms, quick-tap 175 ms, opposite-hand hold trigger) | `LT(..., HRM)` with `permissive_hold + unilateral_tap` |
+| `mor` layer-tap (220 ms, quick-tap 175 ms, hold on same-hand keys) | `LT(..., MOR)` with `permissive_hold` only (no `unilateral_tap`; see differences) |
 | `tap2_macro A B` | 8 static RMK macros (`Macro(0)`..`Macro(7)`) |
 | `&bt BT_SEL 0..4` | `User0`..`User4` (`num_ble_profiles = 5`) |
 | `&bt BT_CLR` / `&bt BT_CLR_ALL` | `User7` (clears current profile bond; see limitations) |
@@ -56,6 +58,11 @@ Behavior mapping:
   to forget individual profiles or `ClearEeprom` for a full reset.
 - **`OUT_BLE` / `OUT_USB`**: RMK exposes a toggle (`User(N+3)`) instead of
   explicit selection, so both keys map to `User8`.
+- **`mor` hold hand**: ZMK's `mor` lists the left-hand key positions, so its
+  hold fires on the same hand as the key; RMK's `MOR` profile has no
+  `unilateral_tap`, so Space/Backslash hold the layer on any interrupting key
+  (same or opposite hand). `HRM` keeps `unilateral_tap`, so home-row mods and
+  `mol` still hold only on the opposite hand.
 - **`require-prior-idle-ms`**: RMK has a single global `prior_idle_time`.
   The ZMK values (100 ms for auto-shift, 60/59 ms for home-row mods) are
   approximated with `60ms`.
@@ -112,5 +119,6 @@ cargo hex-to-uf2 --input-path peripheral.hex --output-path peripheral.uf2 --fami
 ```
 
 Flash `central.uf2` to the **left** half and `peripheral.uf2` to the **right**
-half. Put a half into bootloader mode by double-tapping reset, or by holding
-`Bootloader` (Fun layer) while connected.
+half. Put a half into bootloader mode by double-tapping reset. Only the left
+(central) half can also use the `Bootloader` key on the Fun layer; the right
+(peripheral) half has no keymap and must use its reset button.
