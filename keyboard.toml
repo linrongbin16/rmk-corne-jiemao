@@ -221,8 +221,8 @@ default_tx_power = 8
 num_ble_profiles = 5
 # ZMK: CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=3 / RELEASE_MS=3.
 debounce_time = 3
-# ZMK: CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=3600000 (1 hour).
-split_central_sleep_timeout_seconds = 3600
+# Sleep after 10 minutes of inactivity.
+split_central_sleep_timeout_seconds = 600
 max_macros = 16
 # 8 two-key macros fit comfortably in the default 256-byte macro space.
 macro_space_size = 256
