@@ -15,7 +15,7 @@ stay off.
 
 ## Default shortcuts
 
-Hold **Esc** for the Fun layer. Wait 220 ms before tapping a left-hand key.
+Hold **Esc** for the Fun layer and tap a key with either hand.
 
 | Key on the Fun layer | Action |
 | --- | --- |
@@ -27,8 +27,9 @@ Hold **Esc** for the Fun layer. Wait 220 ms before tapping a left-hand key.
 | `Tab` | Enter the left half's bootloader when you release `Tab` |
 
 Hold **Backslash** for Nav, **Space** for Edit, **Enter** for Num, or
-**Backspace** for Sym. For right-hand shortcuts on Num or Sym, hold the
-thumb key for 220 ms first.
+**Backspace** for Sym. All five thumb layers activate as soon as you press
+another key with either hand, or after 200 ms if held alone. To type a space,
+release **Space** before pressing the next letter.
 
 ## Customize
 
