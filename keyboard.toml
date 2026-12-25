@@ -65,7 +65,7 @@ keys = """
 Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
 LCtrl    A  MT(S, LAlt, HOLD)    MT(D, LShift, HOLD)    F                G               H                              J                MT(K, RShift, HOLD)       MT(L, RAlt, HOLD)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
 LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
-                                LT(2, Escape, HOLD)    LT(6, Space, THUMB) LT(3, Backslash, THUMB) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, HOLD) LT(5, Backspace, HOLD)
+                                LT(2, Escape, THUMB)   LT(6, Space, THUMB) LT(3, Backslash, THUMB) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, THUMB) LT(5, Backspace, THUMB)
 """
 
 # Layer 1: Qwer-Win (same as Qwer-Mac except Space holds Edit-Win)
@@ -75,7 +75,7 @@ keys = """
 Tab      Q  W                    E                      R                T               Y                              U                I                        O                   P               CapsLock
 LCtrl    A  MT(S, LAlt, HOLD)    MT(D, LShift, HOLD)    F                G               H                              J                MT(K, RShift, HOLD)       MT(L, RAlt, HOLD)    TH(Semicolon, SHIFTED(Semicolon), AS)  RCtrl
 LGui     Z  X                    C                      V                B               N                              M                Comma                    Dot                 TH(Slash, SHIFTED(Slash), AS)          RGui
-                                LT(2, Escape, HOLD)    LT(7, Space, THUMB) LT(3, Backslash, THUMB) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, HOLD) LT(5, Backspace, HOLD)
+                                LT(2, Escape, THUMB)   LT(7, Space, THUMB) LT(3, Backslash, THUMB) TH(Quote, SHIFTED(Quote), AS) LT(4, Enter, THUMB) LT(5, Backspace, THUMB)
 """
 
 # Layer 2: Fun
@@ -200,10 +200,11 @@ gap_timeout = "250ms"
 [behavior.morse.profiles]
 # Auto-shift: tap = unshifted key, hold = shifted key (ZMK flavor tap-preferred).
 AS = { normal_mode = true, hold_timeout = "170ms", quick_tap_timeout = "130ms" }
-# Home-row mods and Fun/Num/Sym favor taps on same-hand rolls.
+# Home-row mods favor taps on same-hand rolls.
 HOLD = { permissive_hold = true, unilateral_tap = true }
-# Space and Backslash need quick same-hand chords for Edit and Nav.
-THUMB = { permissive_hold = true, unilateral_tap = false }
+# Thumb keys inherit flow tap. Only a complete opposite-hand tap can
+# activate the layer before the timeout.
+THUMB = { permissive_hold = true, unilateral_tap = true }
 
 [storage]
 enabled = true

@@ -27,8 +27,10 @@ Hold **Esc** for the Fun layer. Wait 220 ms before tapping a left-hand key.
 | `Tab` | Enter the left half's bootloader when you release `Tab` |
 
 Hold **Backslash** for Nav, **Space** for Edit, **Enter** for Num, or
-**Backspace** for Sym. For right-hand shortcuts on Num or Sym, hold the
-thumb key for 220 ms first.
+**Backspace** for Sym. For same-hand shortcuts, hold the thumb key for 220 ms
+before pressing the next key. For faster cross-hand shortcuts, press and release
+the other key while holding the thumb key. During typing, a thumb key pressed
+within 60 ms of the previous letter counts as a tap.
 
 ## Customize
 
